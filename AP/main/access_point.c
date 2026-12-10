@@ -13,7 +13,7 @@
 #include "iperf_cmd.h"
 
 #define WIFI_SSID "wifitesti"
-#define WIFI_PASSWORD ""
+#define WIFI_PASSWORD "12344321"
 #define WIFI_CHANNEL 6
 #define WIFI_TX_POWER_QDBM 28      /* Quarter-dBm units: 28 = 7 dBm */
 #define TEST_PEER_IP "192.168.4.2" /* First station DHCP lease on this one-station AP */
@@ -252,8 +252,8 @@ void app_main(void)
                                      .ssid_len = sizeof(WIFI_SSID) - 1,
                                      .password = WIFI_PASSWORD,
                                      .channel = WIFI_CHANNEL,
-                                     .max_connection = 1,
-                                     .authmode = WIFI_AUTH_OPEN,
+                                     .max_connection = 5,
+                                     .authmode = WIFI_AUTH_WPA2_PSK,
                                      .pmf_cfg = {.required = false},
                                  }};
     ESP_ERROR_CHECK(esp_wifi_set_mode(WIFI_MODE_AP));

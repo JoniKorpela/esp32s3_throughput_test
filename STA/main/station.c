@@ -14,7 +14,7 @@
 #include "iperf_cmd.h"
 
 #define WIFI_SSID       "wifitesti"
-#define WIFI_PASSWORD   ""
+#define WIFI_PASSWORD   "12344321"
 #define WIFI_MAX_RETRY  20
 #define WIFI_TX_POWER_QDBM 28 /* Quarter-dBm units: 28 = 7 dBm */
 #define TEST_PEER_IP "192.168.4.1"
@@ -231,7 +231,7 @@ void app_main(void)
     wifi_config_t wifi_config = { .sta = {
         .ssid = WIFI_SSID,
         .password = WIFI_PASSWORD,
-        .threshold.authmode = WIFI_AUTH_OPEN,
+        .threshold.authmode = WIFI_AUTH_WPA2_PSK,
         .pmf_cfg = { .capable = true, .required = false },
     }};
     ESP_ERROR_CHECK(esp_wifi_set_mode(WIFI_MODE_STA));
