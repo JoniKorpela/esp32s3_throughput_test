@@ -16,32 +16,37 @@
 #define WIFI_SSID       "wifitesti"
 #define WIFI_PASSWORD   "12344321"
 #define WIFI_MAX_RETRY  20
-#define WIFI_TX_POWER_QDBM 28 /* Quarter-dBm units: 28 = 7 dBm */
+#define WIFI_TX_POWER_QDBM 80 /* Quarter-dBm units: 80 = 20 dBm */
 #define TEST_PEER_IP "192.168.4.1"
 
 static const char *TAG = "station";
 static int s_retry_count;
 static uint32_t s_test_duration_seconds = 10;
 
+static int tx_power_dbm(int8_t power_qdbm)
+{
+    return power_qdbm / 4;
+}
+
 static int txpower_command(int argc, char **argv)
 {
     if (argc == 1) {
         int8_t power_qdbm;
         ESP_ERROR_CHECK(esp_wifi_get_max_tx_power(&power_qdbm));
-        int applied_dbm = power_qdbm == 28 ? 7 : (power_qdbm == 20 ? 5 : 2);
         ESP_LOGI(TAG, "Maximum Wi-Fi TX power: %d dBm (driver value %d quarter-dBm)",
-                 applied_dbm, power_qdbm);
+                 tx_power_dbm(power_qdbm), power_qdbm);
         return 0;
     }
     if (argc != 2) {
-        printf("Usage: txpower [2|5|7] (dBm)\n");
+        printf("Usage: txpower [2|5|7|20] (dBm)\n");
         return 1;
     }
 
     char *end = NULL;
     long dbm = strtol(argv[1], &end, 10);
-    if (*argv[1] == '\0' || *end != '\0' || (dbm != 2 && dbm != 5 && dbm != 7)) {
-        printf("Allowed values: 2, 5, or 7 dBm.\n");
+    if (*argv[1] == '\0' || *end != '\0' ||
+        (dbm != 2 && dbm != 5 && dbm != 7 && dbm != 20)) {
+        printf("Allowed values: 2, 5, 7, or 20 dBm.\n");
         return 1;
     }
     int8_t requested_qdbm = (int8_t)(dbm * 4);
@@ -49,7 +54,7 @@ static int txpower_command(int argc, char **argv)
     int8_t applied_qdbm;
     ESP_ERROR_CHECK(esp_wifi_get_max_tx_power(&applied_qdbm));
     ESP_LOGI(TAG, "Requested %ld dBm; driver applied %d dBm", dbm,
-             applied_qdbm == 28 ? 7 : (applied_qdbm == 20 ? 5 : 2));
+             tx_power_dbm(applied_qdbm));
     return 0;
 }
 
@@ -181,8 +186,8 @@ static void init_console(void)
     ESP_ERROR_CHECK(iperf_cmd_register_iperf());
     const esp_console_cmd_t txpower_cmd = {
         .command = "txpower",
-        .help = "Get or set Wi-Fi TX power (2, 5, or 7 dBm)",
-        .hint = "[2|5|7]",
+        .help = "Get or set Wi-Fi TX power (2, 5, 7, or 20 dBm)",
+        .hint = "[2|5|7|20]",
         .func = txpower_command,
     };
     const esp_console_cmd_t server_cmd = {
@@ -236,8 +241,8 @@ void app_main(void)
     }};
     ESP_ERROR_CHECK(esp_wifi_set_mode(WIFI_MODE_STA));
     ESP_ERROR_CHECK(esp_wifi_set_config(WIFI_IF_STA, &wifi_config));
-    wifi_country_t country = { .cc = "FI", .schan = 1, .nchan = 13,
-                               .max_tx_power = 7, .policy = WIFI_COUNTRY_POLICY_MANUAL };
+    wifi_country_t country = { .cc = "FI", .schan = 1, .nchan = 1,
+                               .max_tx_power = 20, .policy = WIFI_COUNTRY_POLICY_MANUAL };
     ESP_ERROR_CHECK(esp_wifi_set_country(&country));
     ESP_ERROR_CHECK(esp_wifi_start());
     ESP_ERROR_CHECK(esp_wifi_set_max_tx_power(WIFI_TX_POWER_QDBM));
