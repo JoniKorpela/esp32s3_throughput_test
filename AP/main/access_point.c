@@ -262,10 +262,10 @@ void app_main(void)
                                      .pmf_cfg = {.required = false},
                                  }};
     ESP_ERROR_CHECK(esp_wifi_set_mode(WIFI_MODE_AP));
-    ESP_ERROR_CHECK(esp_wifi_set_config(WIFI_IF_AP, &wifi_config));
-    //esp_wifi_set_protocol(WIFI_IF_AP, WIFI_PROTOCOL_11B);
     wifi_country_t country = {.cc = "FI", .schan = 1, .nchan = 13, .max_tx_power = 20, .policy = WIFI_COUNTRY_POLICY_MANUAL};
     ESP_ERROR_CHECK(esp_wifi_set_country(&country));
+    ESP_ERROR_CHECK(esp_wifi_set_config(WIFI_IF_AP, &wifi_config));
+    //esp_wifi_set_protocol(WIFI_IF_AP, WIFI_PROTOCOL_11B);
     ESP_ERROR_CHECK(esp_wifi_start());
     ESP_ERROR_CHECK(esp_wifi_set_max_tx_power(WIFI_TX_POWER_QDBM));
     ESP_LOGI(TAG, "AP started; connect the TX station to '%s'", WIFI_SSID);

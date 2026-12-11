@@ -240,10 +240,10 @@ void app_main(void)
         .pmf_cfg = { .capable = true, .required = false },
     }};
     ESP_ERROR_CHECK(esp_wifi_set_mode(WIFI_MODE_STA));
-    ESP_ERROR_CHECK(esp_wifi_set_config(WIFI_IF_STA, &wifi_config));
-    wifi_country_t country = { .cc = "FI", .schan = 1, .nchan = 1,
+    wifi_country_t country = { .cc = "FI", .schan = 1, .nchan = 13,
                                .max_tx_power = 20, .policy = WIFI_COUNTRY_POLICY_MANUAL };
     ESP_ERROR_CHECK(esp_wifi_set_country(&country));
+    ESP_ERROR_CHECK(esp_wifi_set_config(WIFI_IF_STA, &wifi_config));
     ESP_ERROR_CHECK(esp_wifi_start());
     ESP_ERROR_CHECK(esp_wifi_set_max_tx_power(WIFI_TX_POWER_QDBM));
     ESP_LOGI(TAG, "Station started; connecting to '%s'", WIFI_SSID);
